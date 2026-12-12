@@ -1,22 +1,32 @@
-import pandas as pd 
+from fastapi import FastAPI
+from pydantic import BaseModel, Field
+import joblib
 
-data = pd.DataFrame({
-    "Name":["Lokesh", "Ancy", "Aashu"],
-    "Age":[17, 16, 18],
-    "Job":["ML", "N/A", "Data Scientist"]
-}, index=[1, 2, 3])
+app = FastAPI()
+model = joblib.load("Banknote_model.pkl")
 
-print (data.iloc[0:])
+class Banknotefeatures(BaseModel):
+    variance:float = Field(..., ge = -10, le = 15)
+    skewness:float = Field(..., ge = -15, le = 20)
+    curtosis:float = Field(..., ge = -10, le = 20)
+    entropy:float = Field(..., ge = -10, le = 5)
 
-Data_DF = pd.read_csv("BankNoteAuthentication.csv", index_col=["variance"])
-print (Data_DF.to_string())
+@app.get ("/")
+def home():
+    return {"message": "Banknote Authentication API is running"}
 
-Variance = float(input("Enter the your variance:\n"))
+@app.post ("/predict")
+def predict(features:Banknotefeatures):
+    data = [[features.variance, 
+             features.skewness,
+             features.curtosis,
+             features.entropy]]
 
-try:
-    print (Data_DF.loc[Variance])
+    prediction = model.predict(data)[0]
+    probability = model.predict_proba(data)[0]
 
-except KeyError:
-    print ("Variance not found")
-
+    return {
+        "prediction": "authentic" if prediction == 0 else "forged",
+        "confidence": float(max(probability))
+    }
 
