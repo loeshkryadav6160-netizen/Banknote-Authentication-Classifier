@@ -1,9 +1,12 @@
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
+from pathlib import Path
 import joblib
 
 app = FastAPI()
-model = joblib.load("Banknote_model.pkl")
+File_parent = Path (__file__).resolve().parent.parent
+File_path = File_parent/"model"/"banknote_model.pkl"
+model = joblib.load(File_path)
 
 class Banknotefeatures(BaseModel):
     variance:float = Field(..., ge = -10, le = 15)
