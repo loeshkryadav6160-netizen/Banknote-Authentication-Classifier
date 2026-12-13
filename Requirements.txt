@@ -1,9 +1,12 @@
 # This are the main libraries that I used in my project 
 # These all are compatible with my Python 3.8.10
 
-pandas =2.0.3
-scikit-learn =  1.3.2
-fastapi = 0.124.4
-uvicorn =  0.33.0
-joblib = 1.4.2
-pydantic = 2.10.6
+# Data Processing and Model libraries
+pandas == 2.0.3
+scikit-learn ==  1.3.2
+
+# App and deployment libraries
+fastapi == 0.124.4
+uvicorn ==  0.33.0
+joblib == 1.4.2
+pydantic == 2.10.6
